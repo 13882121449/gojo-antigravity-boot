@@ -1,7 +1,7 @@
 ﻿$ErrorActionPreference = 'SilentlyContinue'
 
 $antigravityExe = 'D:\Antigravity\Antigravity.exe'
-$splashHtml     = 'd:\Antigravity Project\二次开发插件\gojo-antigravity-boot\gojo-splash-screen.html'
+$splashHtml     = Join-Path $PSScriptRoot 'gojo-splash-screen.html'
 $edgeExe        = 'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'
 if (-not (Test-Path $edgeExe)) {
     $edgeExe = 'C:\Program Files\Microsoft\Edge\Application\msedge.exe'
