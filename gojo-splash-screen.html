@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ANTIGRAVITY</title>
+  <title>GOJO_ANTIGRAVITY_SPLASH</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -12,7 +12,7 @@
     }
     .viewport {
       position: fixed; inset: 0; width: 100vw; height: 100vh;
-      background: #020306; transition: opacity 0.45s ease;
+      background: #020306; transition: opacity 0.28s ease;
     }
     .viewport.fade-out { opacity: 0; }
     canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -1216,23 +1216,35 @@ window.GojoAudioEngine = GojoAudioEngine;
 
   try { audio.init(); } catch (_) {}
 
+  const managedMode = window.location.search.indexOf('managed=1') !== -1;
+  const maxAutoCloseT = managedMode ? 13.5 : 5.65;
   let timelineT = 0;
   let lastTs = performance.now();
   let closing = false;
+  let closeStartT = 0;
 
   function finishSplash() {
     if (closing) return;
     closing = true;
+    closeStartT = timelineT;
     vp.classList.add('fade-out');
+    try {
+      if (audio.ctx && audio.master) {
+        const now = audio.ctx.currentTime;
+        audio.master.gain.cancelScheduledValues(now);
+        audio.master.gain.setValueAtTime(audio.master.gain.value, now);
+        audio.master.gain.linearRampToValueAtTime(0.0001, now + 0.26);
+      }
+    } catch (_) {}
     setTimeout(() => {
       try { audio.stopAll(); } catch (_) {}
       window.close();
-    }, 460);
+    }, 300);
   }
 
   window.addEventListener('resize', () => engine.resize());
   window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' || e.key === 'Enter' || e.code === 'Space') finishSplash();
+    if (e.key === 'F24' || e.key === 'Escape' || e.key === 'Enter' || e.code === 'Space') finishSplash();
   });
   hudCanvas.addEventListener('click', () => {
     if (!audio.enabled) { try { audio.init(); } catch (_) {} }
@@ -1245,10 +1257,10 @@ window.GojoAudioEngine = GojoAudioEngine;
     timelineT += dt;
     audio.update(timelineT);
     engine.render(timelineT);
-    if (timelineT >= 5.75) {
+    if (timelineT >= maxAutoCloseT) {
       finishSplash();
     }
-    if (!closing || timelineT < 6.35) {
+    if (!closing || timelineT < closeStartT + 0.45) {
       requestAnimationFrame(tick);
     }
   }
